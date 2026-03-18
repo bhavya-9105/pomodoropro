@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pomodoro Pro - Advanced Productivity Timer</title>
+    <link rel="stylesheet" href="style-pro.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="sidebar-logo">🍅 Pomodoro Pro</h1>
+                <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-page="timer" onclick="switchPage('timer')">
+                    <span class="nav-icon">⏱️</span>
+                    <span class="nav-label">Timer</span>
+                </button>
+                <button class="nav-item" data-page="projects" onclick="switchPage('projects')">
+                    <span class="nav-icon">📁</span>
+                    <span class="nav-label">Projects</span>
+                </button>
+                <button class="nav-item" data-page="tasks" onclick="switchPage('tasks')">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-label">Tasks</span>
+                </button>
+                <button class="nav-item" data-page="templates" onclick="switchPage('templates')">
+                    <span class="nav-icon">⭐</span>
+                    <span class="nav-label">Templates</span>
+                </button>
+                <button class="nav-item" data-page="reports" onclick="switchPage('reports')">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">Reports</span>
+                </button>
+                <button class="nav-item" data-page="integrations" onclick="switchPage('integrations')">
+                    <span class="nav-icon">🔗</span>
+                    <span class="nav-label">Integrations</span>
+                </button>
+                <button class="nav-item" data-page="settings" onclick="switchPage('settings')">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-label">Settings</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle theme">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Timer Page -->
+            <div id="timer" class="page active">
+                <div class="page-header">
+                    <h2>Focus Timer</h2>
+                    <div class="page-controls">
+                        <select id="projectSelector" class="project-selector" onchange="switchProject(this.value)">
+                            <option value="">Select Project...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="timer-section">
+                    <div class="timer-card">
+                        <div class="timer-status-bar">
+                            <div class="status-item">
+                                <span class="status-label">Session</span>
+                                <span class="status-value" id="currentSession">1/4</span>
+                            </div>
+                            <div class="status-divider"></div>
+                            <div class="status-item">
+                                <span class="status-label">Type</span>
+                                <span class="status-value" id="sessionTypeLabel">Work</span>
+                            </div>
+                        </div>
+
+                        <div class="timer-display-wrapper">
+                            <div class="circular-progress">
+                                <svg class="progress-ring" width="280" height="280">
+                                    <circle class="progress-ring-circle" cx="140" cy="140" r="130"/>
+                                </svg>
+                                <div class="timer-center">
+                                    <div class="timer-display" id="timerDisplay">25:00</div>
+                                    <div class="timer-sub" id="sessionType">Work Session</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="timer-buttons">
+                            <button class="btn btn-lg btn-primary" id="startBtn" onclick="startTimer()">Start</button>
+                            <button class="btn btn-lg" id="pauseBtn" onclick="pauseTimer()" disabled>Pause</button>
+                            <button class="btn btn-lg" onclick="resetTimer()">Reset</button>
+                        </div>
+
+                        <div class="timer-task-info">
+                            <div class="task-display" id="currentTaskDisplay">
+                                <span class="task-label">Current Task:</span>
+                                <span class="task-name" id="taskName">No task selected</span>
+                            </div>
+                            <div class="timer-stats">
+                                <div class="stat">
+                                    <span class="stat-icon">🔥</span>
+                                    <span class="stat-value" id="sessionsToday">0</span>
+                                    <span class="stat-label">Today</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-icon">⏰</span>
+                                    <span class="stat-value" id="focusTimeToday">0h</span>
+                                    <span class="stat-label">Focus</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projects Page -->
+            <div id="projects" class="page">
+                <div class="page-header">
+                    <h2>Projects</h2>
+                    <button class="btn btn-sm btn-primary" onclick="openProjectModal()">+ New Project</button>
+                </div>
+
+                <div class="projects-grid" id="projectsGrid">
+                    <p class="empty-state">No projects yet. Create one to get started!</p>
+                </div>
+            </div>
+
+            <!-- Tasks Page -->
+            <div id="tasks" class="page">
+                <div class="page-header">
+                    <h2>Tasks</h2>
+                    <div class="tasks-controls">
+                        <input type="text" id="taskInput" placeholder="Add a new task..." class="task-input" onkeypress="handleTaskKeyPress(event)">
+                        <button class="btn btn-sm btn-primary" onclick="addTask()">Add</button>
+                    </div>
+                </div>
+
+                <div class="tasks-container">
+                    <div class="task-section">
+                        <h3>📌 Active Tasks</h3>
+                        <div class="task-list" id="activeTasks">
+                            <p class="empty-state">No active tasks</p>
+                        </div>
+                    </div>
+
+                    <div class="task-section">
+                        <h3>✅ Completed Today</h3>
+                        <div class="task-list" id="completedTasks">
+                            <p class="empty-state">No completed tasks</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Templates Page -->
+            <div id="templates" class="page">
+                <div class="page-header">
+                    <h2>Templates</h2>
+                    <button class="btn btn-sm btn-primary" onclick="openTemplateModal()">+ Save Template</button>
+                </div>
+
+                <div class="templates-section">
+                    <div class="templates-grid" id="templatesGrid">
+                        <p class="empty-state">No templates saved. Create one to save time!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="reports" class="page">
+                <div class="page-header">
+                    <h2>Reports & Analytics</h2>
+                    <div class="report-controls">
+                        <select id="reportType" onchange="updateReports()">
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
+                        <button class="btn btn-sm" onclick="downloadReport()">📥 Download CSV</button>
+                    </div>
+                </div>
+
+                <div class="reports-container">
+                    <div class="report-card">
+                        <h3>Focus Time Overview</h3>
+                        <canvas id="focusChart"></canvas>
+                    </div>
+
+                    <div class="report-card">
+                        <h3>Project Distribution</h3>
+                        <canvas id="projectChart"></canvas>
+                    </div>
+
+                    <div class="report-card">
+                        <h3>Daily Statistics</h3>
+                        <div class="stats-table" id="statsTable">
+                            <p class="empty-state">No data yet</p>
+                        </div>
+                    </div>
+
+                    <div class="report-card">
+                        <h3>Yearly Summary</h3>
+                        <div class="yearly-stats" id="yearlyStats">
+                            <p class="empty-state">No yearly data available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Integrations Page -->
+            <div id="integrations" class="page">
+                <div class="page-header">
+                    <h2>Integrations</h2>
+                </div>
+
+                <div class="integrations-container">
+                    <div class="integration-card">
+                        <div class="integration-header">
+                            <h3>Todoist</h3>
+                            <span class="integration-status" id="todoistStatus">Not Connected</span>
+                        </div>
+                        <p>Sync tasks directly from your Todoist account</p>
+                        <button class="btn btn-primary" id="todoistBtn" onclick="connectTodoist()">Connect Todoist</button>
+                    </div>
+
+                    <div class="integration-card">
+                        <div class="integration-header">
+                            <h3>Google Tasks</h3>
+                            <span class="integration-status">Coming Soon</span>
+                        </div>
+                        <p>Integrate with your Google Tasks for seamless workflow</p>
+                        <button class="btn" disabled>Coming Soon</button>
+                    </div>
+
+                    <div class="integration-card">
+                        <div class="integration-header">
+                            <h3>Calendar Sync</h3>
+                            <span class="integration-status">Coming Soon</span>
+                        </div>
+                        <p>Sync your focus sessions to your calendar</p>
+                        <button class="btn" disabled>Coming Soon</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div id="settings" class="page">
+                <div class="page-header">
+                    <h2>Settings</h2>
+                </div>
+
+                <div class="settings-grid">
+                    <!-- Timer Settings -->
+                    <div class="settings-card">
+                        <h3>⏱️ Timer Settings</h3>
+                        <div class="setting-item">
+                            <label for="workDuration">Work Duration (minutes)</label>
+                            <input type="number" id="workDuration" value="25" min="1" max="60" onchange="updateSettings()">
+                        </div>
+                        <div class="setting-item">
+                            <label for="breakDuration">Short Break (minutes)</label>
+                            <input type="number" id="breakDuration" value="5" min="1" max="30" onchange="updateSettings()">
+                        </div>
+                        <div class="setting-item">
+                            <label for="longBreakDuration">Long Break (minutes)</label>
+                            <input type="number" id="longBreakDuration" value="15" min="1" max="60" onchange="updateSettings()">
+                        </div>
+                        <div class="setting-item">
+                            <label for="sessionsBeforeLongBreak">Sessions Before Long Break</label>
+                            <input type="number" id="sessionsBeforeLongBreak" value="4" min="2" max="10" onchange="updateSettings()">
+                        </div>
+                    </div>
+
+                    <!-- Notification Settings -->
+                    <div class="settings-card">
+                        <h3>🔔 Notifications</h3>
+                        <div class="setting-item">
+                            <label for="soundEnabled">Sound Notifications</label>
+                            <input type="checkbox" id="soundEnabled" checked onchange="updateSettings()">
+                        </div>
+                        <div class="setting-item">
+                            <label for="volumeControl">Volume</label>
+                            <input type="range" id="volumeControl" min="0" max="100" value="70" onchange="updateSettings()">
+                        </div>
+                        <div class="setting-item">
+                            <label for="alarmSound">Alarm Sound</label>
+                            <select id="alarmSound" onchange="updateSettings()">
+                                <option value="bell">Bell</option>
+                                <option value="chime">Chime</option>
+                                <option value="ding">Ding</option>
+                                <option value="beep">Beep</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <label for="bgSound">Background Sound</label>
+                            <select id="bgSound" onchange="updateSettings()">
+                                <option value="none">None</option>
+                                <option value="rain">Rain</option>
+                                <option value="forest">Forest</option>
+                                <option value="coffee">Coffee Shop</option>
+                                <option value="ambient">Ambient</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Theme Settings -->
+                    <div class="settings-card">
+                        <h3>🎨 Theme & Display</h3>
+                        <div class="setting-item">
+                            <label for="themeUpload">Custom Background</label>
+                            <input type="file" id="themeUpload" accept="image/*" onchange="uploadThemeImage()">
+                        </div>
+                        <div class="theme-preview" id="themePreview">
+                            <p>Default Theme</p>
+                        </div>
+                        <button class="btn btn-sm" onclick="resetTheme()" style="margin-top: 10px;">Reset Theme</button>
+                    </div>
+
+                    <!-- Estimate Settings -->
+                    <div class="settings-card">
+                        <h3>⏳ Productivity</h3>
+                        <div class="setting-item">
+                            <label for="estPomodoros">Default Estimated Pomodoros</label>
+                            <input type="number" id="estPomodoros" value="2" min="1" max="10" onchange="updateSettings()">
+                        </div>
+                        <div class="setting-item">
+                            <label for="autoStartBreak">Auto-start Break</label>
+                            <input type="checkbox" id="autoStartBreak" onchange="updateSettings()">
+                        </div>
+                        <div class="setting-item">
+                            <label for="autoStartSession">Auto-start Next Session</label>
+                            <input type="checkbox" id="autoStartSession" onchange="updateSettings()">
+                        </div>
+                    </div>
+
+                    <!-- Data Management -->
+                    <div class="settings-card">
+                        <h3>💾 Data Management</h3>
+                        <button class="btn btn-sm" onclick="exportAllData()">Export All Data</button>
+                        <button class="btn btn-sm btn-danger" onclick="clearAllData()">Clear All Data</button>
+                        <p style="color: var(--text-tertiary); font-size: 12px; margin-top: 10px;">
+                            All data is stored locally in your browser
+                        </p>
+                    </div>
+
+                    <!-- Keyboard Shortcuts -->
+                    <div class="settings-card">
+                        <h3>⌨️ Keyboard Shortcuts</h3>
+                        <div class="shortcuts-list">
+                            <div class="shortcut">
+                                <span class="key">Space</span> Start/Pause
+                            </div>
+                            <div class="shortcut">
+                                <span class="key">R</span> Reset
+                            </div>
+                            <div class="shortcut">
+                                <span class="key">1-7</span> Quick Nav
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Project Modal -->
+    <div id="projectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Project</h2>
+                <button class="modal-close" onclick="closeModal('projectModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="projectName" placeholder="Project name" class="modal-input">
+                <textarea id="projectDesc" placeholder="Project description" class="modal-textarea"></textarea>
+                <div class="color-picker">
+                    <label>Project Color</label>
+                    <div class="color-options">
+                        <div class="color-option" style="background: #FF6B6B;" onclick="selectColor('#FF6B6B')"></div>
+                        <div class="color-option" style="background: #4ECDC4;" onclick="selectColor('#4ECDC4')"></div>
+                        <div class="color-option" style="background: #45B7D1;" onclick="selectColor('#45B7D1')"></div>
+                        <div class="color-option" style="background: #FFA07A;" onclick="selectColor('#FFA07A')"></div>
+                        <div class="color-option" style="background: #98D8C8;" onclick="selectColor('#98D8C8')"></div>
+                        <div class="color-option" style="background: #F7DC6F;" onclick="selectColor('#F7DC6F')"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('projectModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveProject()">Create Project</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Template Modal -->
+    <div id="templateModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Save Task Template</h2>
+                <button class="modal-close" onclick="closeModal('templateModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="templateName" placeholder="Template name" class="modal-input">
+                <label>Template Tasks</label>
+                <div id="templateTasksList" class="template-tasks-list">
+                    <!-- Tasks will be added here -->
+                </div>
+                <div style="margin-top: 15px;">
+                    <label>Add more tasks:</label>
+                    <input type="text" id="templateTaskInput" placeholder="Task description" class="modal-input">
+                    <button class="btn btn-sm" onclick="addTemplateTask()">+ Add Task</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('templateModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveTemplate()">Save Template</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script-pro.js"></script>
+</body>
+</html>
